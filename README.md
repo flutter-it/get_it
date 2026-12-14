@@ -1,4 +1,4 @@
-<img align="left" src="https://github.com/flutter-it/get_it/blob/master/get_it.png?raw=true" alt="get_it logo" width="150" style="margin-left: -10px;"/>
+<img align="left" src="https://github.com/flutter-it/get_it/blob/main/get_it.png?raw=true" alt="get_it logo" width="150" style="margin-left: -10px;"/>
 
 <div align="right">
   <a href="https://www.buymeacoffee.com/escamoteur"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="28" width="120"/></a>
@@ -8,7 +8,7 @@
 
 <br clear="both"/>
 
-# get_it <a href="https://codecov.io/gh/flutter-it/get_it"><img align="right" src="https://codecov.io/gh/flutter-it/get_it/branch/master/graph/badge.svg?style=for-the-badge" alt="codecov" width="200"/></a>
+# get_it <a href="https://codecov.io/gh/flutter-it/get_it"><img align="right" src="https://codecov.io/gh/flutter-it/get_it/branch/main/graph/badge.svg?style=for-the-badge" alt="codecov" width="200"/></a>
 
 > 📚 **[Complete documentation available at flutter-it.dev](https://flutter-it.dev)**
 > Check out the comprehensive docs with detailed guides, examples, and best practices!

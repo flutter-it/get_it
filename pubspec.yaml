@@ -21,7 +21,7 @@ dependencies:
 
 dev_dependencies:
   leak_tracker: ^11.0.0
-  lint: ^2.14.0
+  lint: ^2.13.0
   test: ^1.32.0
 
 devtools:
