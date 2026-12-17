@@ -1,3 +1,7 @@
+## [Unreleased]
+
+* Fixed `allReadySync()` incorrectly returning `false` whenever a lazy singleton was registered. An operator-precedence mistake made every lazy registration count as "not ready", contradicting both `allReady()` and the documented behaviour that lazy singletons don't influence the ready state.
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19

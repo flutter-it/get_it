@@ -1024,6 +1024,33 @@ void main() {
       await getIt.popScope();
     });
   });
+
+  test('allReadySync is not influenced by a sync lazy singleton', () async {
+    final getIt = GetIt.instance;
+
+    // A sync lazy singleton does not participate in allReady(), so once the
+    // async singleton is ready allReadySync() must report true.
+    getIt.registerLazySingleton<TestClass2>(
+        () => TestClass2(internalCompletion: false));
+    getIt.registerSingletonAsync<TestClass>(
+      () async => TestClass(internalCompletion: false, getIt: getIt),
+    );
+
+    await getIt.allReady();
+
+    expect(getIt.allReadySync(), true);
+  });
+
+  test('allReadySync is true when only a sync lazy singleton is registered',
+      () {
+    final getIt = GetIt.instance;
+
+    // Nothing async is registered, so there is nothing to wait for.
+    getIt.registerLazySingleton<TestClass2>(
+        () => TestClass2(internalCompletion: false));
+
+    expect(getIt.allReadySync(), true);
+  });
 }
 
 abstract class Service1 {}

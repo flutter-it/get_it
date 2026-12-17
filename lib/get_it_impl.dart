@@ -2493,13 +2493,11 @@ class _GetItImplementation implements GetIt {
         .where(
       (x) =>
           (x.isAsync && !ignorePendingAsyncCreation ||
-                  (!x.isAsync &&
-                      x.pendingResult !=
-                          null) || // Singletons with dependencies
-                  x.shouldSignalReady) &&
-              !x.isReady &&
-              x.registrationType == ObjectRegistrationType.constant ||
-          x.registrationType == ObjectRegistrationType.lazy,
+              (!x.isAsync &&
+                  x.pendingResult != null) || // Singletons with dependencies
+              x.shouldSignalReady) &&
+          !x.isReady &&
+          x.registrationType == ObjectRegistrationType.constant,
     )
         .map<String>((x) {
       if (x.isNamedRegistration) {
