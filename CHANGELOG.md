@@ -1,3 +1,7 @@
+## Unreleased
+
+* Fix `popScopesTill` throwing when an unnamed scope is above the target scope.
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19
