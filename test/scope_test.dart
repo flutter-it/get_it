@@ -416,6 +416,39 @@ void main() {
     expect(() => getIt.get<TestClass2>(), throwsStateError);
   });
 
+  test('popScopesTill disposes unnamed scopes above the target in order',
+      () async {
+    final getIt = GetIt.instance;
+    final disposed = <String>[];
+    getIt.pushNewScope(
+        scopeName: 'target', dispose: () => disposed.add('target'));
+    getIt.pushNewScope(dispose: () => disposed.add('first'));
+    getIt.pushNewScope(dispose: () => disposed.add('second'));
+
+    expect(await getIt.popScopesTill('target', inclusive: false), isTrue);
+    expect(disposed, ['second', 'first']);
+    expect(getIt.currentScopeName, 'target');
+  });
+
+  test('popScopesTill skips the scope currently being disposed', () async {
+    final getIt = GetIt.instance;
+    var disposed = false;
+    getIt.pushNewScope(scopeName: 'target');
+    getIt.pushNewScope(dispose: () {
+      disposed = true;
+    });
+    getIt.pushNewScope(
+        scopeName: 'top',
+        dispose: () async {
+          await getIt.popScopesTill('target', inclusive: false);
+        });
+
+    await getIt.popScope();
+
+    expect(disposed, isTrue);
+    expect(getIt.currentScopeName, 'target');
+  });
+
   test('popScopesTill invalid scope', () async {
     final getIt = GetIt.instance;
 

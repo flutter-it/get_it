@@ -1985,15 +1985,17 @@ class _GetItImplementation implements GetIt {
     if (!hasScope(scopeName)) {
       return false;
     }
-    String? poppedScopeName;
     _Scope nextScopeToPop = _currentScope;
     bool somethingWasPopped = false;
 
     while (nextScopeToPop.name != _baseScopeName &&
         hasScope(scopeName) &&
         (nextScopeToPop.name != scopeName || inclusive)) {
-      poppedScopeName = nextScopeToPop.name;
-      await dropScope(poppedScopeName!);
+      if (nextScopeToPop == _currentScope) {
+        await popScope();
+      } else {
+        await _dropScope(nextScopeToPop);
+      }
       somethingWasPopped = true;
       nextScopeToPop = _scopes.lastWhere((x) => x.isPopping == false);
     }
@@ -2035,6 +2037,10 @@ class _GetItImplementation implements GetIt {
       (s) => s.name == scopeName,
       orElse: () => throw ArgumentError("Scope $scopeName not found"),
     );
+    await _dropScope(scope);
+  }
+
+  Future<void> _dropScope(_Scope scope) async {
     if (scope.isPopping) {
       /// due to some race conditions it is possible that a scope is already
       /// popping when we try to drop it.
