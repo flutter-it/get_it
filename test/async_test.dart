@@ -1,5 +1,7 @@
 // ignore_for_file: unused_local_variable, unnecessary_type_check, unreachable_from_main, require_trailing_commas
 
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:test/test.dart';
 
@@ -948,6 +950,114 @@ void main() {
   });
 
   group('allReady caching', () {
+    final removalOperations = <String, Future<void> Function(GetIt)>{
+      'popScope': (getIt) => getIt.popScope(),
+      'dropScope': (getIt) async {
+        getIt.pushNewScope(scopeName: 'other');
+        await getIt.dropScope('startup');
+      },
+      'popScopesTill': (getIt) async {
+        getIt.pushNewScope(scopeName: 'other');
+        await getIt.popScopesTill('startup');
+      },
+      'resetScope': (getIt) => getIt.resetScope(),
+      'resetScope without disposal': (getIt) =>
+          getIt.resetScope(dispose: false),
+      'unregister': (getIt) async => await getIt.unregister<String>(),
+    };
+
+    for (final operation in removalOperations.entries) {
+      test('allReady recovers after ${operation.key}', () async {
+        final getIt = GetIt.asNewInstance();
+        getIt.pushNewScope(scopeName: 'startup');
+        getIt.registerSingletonAsync<String>(
+          () async => throw StateError('Initialization failed'),
+        );
+
+        final failedFuture = getIt.allReady();
+        await expectLater(failedFuture, throwsStateError);
+        expect(getIt.allReady(), same(failedFuture));
+
+        await operation.value(getIt);
+        expect(getIt.isRegistered<String>(), isFalse);
+
+        final recoveredFuture = getIt.allReady();
+        expect(recoveredFuture, isNot(same(failedFuture)));
+        await recoveredFuture;
+        expect(getIt.allReady(), same(recoveredFuture));
+
+        getIt.registerSingletonAsync<String>(() async => 'ready');
+        await getIt.allReady();
+        expect(getIt<String>(), 'ready');
+      });
+    }
+
+    test('allReady recovers after replacing a failed singleton', () async {
+      final getIt = GetIt.asNewInstance()..allowReassignment = true;
+      getIt.registerSingletonAsync<String>(
+        () async => throw StateError('Initialization failed'),
+      );
+      await expectLater(getIt.allReady(), throwsStateError);
+
+      getIt.registerSingleton<String>('ready');
+      await getIt.allReady();
+      expect(getIt<String>(), 'ready');
+    });
+
+    test('allReady recovers after failed async scope initialization', () async {
+      final getIt = GetIt.asNewInstance();
+      await expectLater(
+        getIt.pushNewScopeAsync(
+          init: (getIt) async {
+            getIt.registerSingletonAsync<String>(
+              () async => throw StateError('Initialization failed'),
+            );
+            await getIt.allReady();
+          },
+        ),
+        throwsStateError,
+      );
+
+      expect(getIt.isRegistered<String>(), isFalse);
+      await getIt.allReady();
+    });
+
+    test('allReady still waits for remaining async registrations', () async {
+      final getIt = GetIt.asNewInstance();
+      final remaining = Completer<int>();
+      getIt.registerSingletonAsync<int>(() => remaining.future);
+      getIt.pushNewScope(scopeName: 'startup');
+      getIt.registerSingletonAsync<String>(
+        () async => throw StateError('Initialization failed'),
+      );
+      await expectLater(getIt.allReady(), throwsStateError);
+
+      await getIt.popScope();
+      final future = getIt.allReady();
+      await expectLater(
+        getIt.allReady(timeout: Duration.zero),
+        throwsA(isA<WaitingTimeOutException>()),
+      );
+      remaining.complete(42);
+      await future;
+      expect(getIt<int>(), 42);
+      expect(getIt.allReady(), same(future));
+    });
+
+    test('allReady recovers after replacing a failed named singleton',
+        () async {
+      final getIt = GetIt.asNewInstance()..allowReassignment = true;
+      getIt.registerSingletonAsync<String>(
+        () async => throw StateError('Initialization failed'),
+        instanceName: 'named',
+      );
+      await expectLater(getIt.allReady(), throwsStateError);
+
+      getIt.registerSingleton<String>('ready', instanceName: 'named');
+      await getIt.allReady();
+      expect(getIt<String>(instanceName: 'named'), 'ready');
+    });
+
     test('allReady returns same Future on repeated calls', () async {
       final getIt = GetIt.instance;
       await getIt.reset();
