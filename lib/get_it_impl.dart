@@ -1569,6 +1569,12 @@ class _GetItImplementation implements GetIt {
       registrationToRemove.registrationScope.typeRegistrations.remove(T);
     }
 
+    if (registrationToRemove.registrationType ==
+            ObjectRegistrationType.constant &&
+        registrationToRemove.canBeWaitedFor) {
+      _cachedAllReadyFuture = null;
+    }
+
     if (registrationToRemove.instance != null) {
       if (disposingFunction != null) {
         final dispose =
@@ -1799,6 +1805,7 @@ class _GetItImplementation implements GetIt {
       await _currentScope.dispose();
     }
     await _currentScope.reset(dispose: dispose);
+    _cachedAllReadyFuture = null;
     assert(() {
       _fireDevToolEvent(
           'resetScope', {'dispose': dispose, 'scopeName': _currentScope.name});
@@ -1862,6 +1869,7 @@ class _GetItImplementation implements GetIt {
       failedScope.isFinal = true;
       failedScope.reset(dispose: true);
       _scopes.removeLast();
+      _cachedAllReadyFuture = null;
       rethrow;
     } finally {
       _pushScopeInProgress = false;
@@ -1925,6 +1933,7 @@ class _GetItImplementation implements GetIt {
       failedScope.isFinal = true;
       await failedScope.reset(dispose: true);
       _scopes.removeLast();
+      _cachedAllReadyFuture = null;
       rethrow;
     } finally {
       _pushScopeInProgress = false;
@@ -1964,6 +1973,7 @@ class _GetItImplementation implements GetIt {
     await scopeToPop.dispose();
     await scopeToPop.reset(dispose: true);
     _scopes.remove(scopeToPop);
+    _cachedAllReadyFuture = null;
     onScopeChanged?.call(false);
     assert(() {
       _fireDevToolEvent(
@@ -2047,6 +2057,7 @@ class _GetItImplementation implements GetIt {
     await scope.dispose();
     await scope.reset(dispose: true);
     _scopes.remove(scope);
+    _cachedAllReadyFuture = null;
   }
 
   /// Tests if the scope by name [scopeName] is registered in GetIt
@@ -2169,6 +2180,18 @@ class _GetItImplementation implements GetIt {
       onCreatedCallback: onCreatedFunc,
       useWeakReference: useWeakReference,
     );
+
+    // Reassignment can remove a singleton that an earlier allReady() awaited.
+    final replacedRegistration =
+        instanceName != null || !allowRegisterMultipleImplementationsOfoneType
+            ? typeRegistration.getRegistration(instanceName)
+            : null;
+    if (replacedRegistration != null &&
+        replacedRegistration.registrationType ==
+            ObjectRegistrationType.constant &&
+        replacedRegistration.canBeWaitedFor) {
+      _cachedAllReadyFuture = null;
+    }
 
     if (instanceName != null) {
       typeRegistration.namedRegistrations[instanceName] = objectRegistration;

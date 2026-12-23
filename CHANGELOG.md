@@ -1,3 +1,7 @@
+## Unreleased
+
+* Fix stale `allReady()` Futures after removing or replacing singleton registrations, including scope cleanup after failed initialization.
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19
