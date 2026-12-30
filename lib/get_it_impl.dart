@@ -2261,7 +2261,13 @@ class _GetItImplementation implements GetIt {
         Future isReadyFuture;
         if (!isAsync) {
           /// SingletonWithDependencies
-          objectRegistration._instance = factoryFunc!();
+          try {
+            objectRegistration._instance = factoryFunc!();
+          } catch (error, stackTrace) {
+            outerFutureGroup.add(Future.error(error, stackTrace));
+            outerFutureGroup.close();
+            return;
+          }
 
           /// check if we are shadowing an existing Object
           final registrationThatWouldbeShadowed =
