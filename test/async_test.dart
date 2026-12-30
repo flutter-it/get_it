@@ -900,6 +900,27 @@ void main() {
         isA<TestClass2>(),
       );
     });
+
+    test('allReady completes with error when dependent factory throws',
+        () async {
+      final getIt = GetIt.asNewInstance();
+      getIt.registerSingletonAsync<TestClass>(
+        () async => TestClass(internalCompletion: false),
+      );
+      getIt.registerSingletonWithDependencies<TestClass2>(
+        () => throw StateError('factory failed'),
+        dependsOn: [TestClass],
+      );
+
+      await expectLater(
+        getIt.allReady(timeout: const Duration(seconds: 1)),
+        throwsStateError,
+      );
+      await expectLater(
+        getIt.isReady<TestClass2>(timeout: const Duration(seconds: 1)),
+        throwsStateError,
+      );
+    });
   });
 
   test('Code for ReadMe', () {

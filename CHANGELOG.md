@@ -1,3 +1,7 @@
+## Unreleased
+
+* Fixed `allReady()` and `isReady()` hanging when the factory of a `registerSingletonWithDependencies` throws; they now complete with the factory's error (#435).
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19
