@@ -1,3 +1,7 @@
+## Unreleased
+
+* Fix `allReady()` returning a stale, already completed Future after registering a singleton with `signalsReady: true` (#434).
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19

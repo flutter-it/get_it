@@ -992,6 +992,27 @@ void main() {
     });
 
     test(
+        'allReady waits for a singleton with signalsReady registered after a previous call',
+        () async {
+      final getIt = GetIt.instance;
+      await getIt.reset();
+
+      await getIt.allReady();
+
+      final instance = TestClass(internalCompletion: false);
+      getIt.registerSingleton<TestClass>(instance, signalsReady: true);
+
+      await expectLater(
+        getIt.allReady(timeout: const Duration(milliseconds: 20)),
+        throwsA(isA<WaitingTimeOutException>()),
+      );
+
+      getIt.signalReady(instance);
+      await getIt.allReady(timeout: const Duration(milliseconds: 100));
+      expect(getIt.allReadySync(), isTrue);
+    });
+
+    test(
         'allReady returns new Future after pushNewScope with async registration',
         () async {
       final getIt = GetIt.instance;

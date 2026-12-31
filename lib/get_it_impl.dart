@@ -2192,6 +2192,12 @@ class _GetItImplementation implements GetIt {
       return;
     }
 
+    if (type == ObjectRegistrationType.constant && shouldSignalReady) {
+      // allReady() has to wait for this Singleton's signal, so a previously
+      // cached future is stale.
+      _cachedAllReadyFuture = null;
+    }
+
     // if it's an async or a dependent Singleton we start its creation function here after we check if
     // it is dependent on other registered Singletons.
     if ((isAsync || (dependsOn?.isNotEmpty ?? false)) &&
