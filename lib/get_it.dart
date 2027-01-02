@@ -105,22 +105,23 @@ class WaitingTimeOutException implements Exception {
 
   @override
   String toString() {
-    print(
-      'GetIt: There was a timeout while waiting for an instance to signal ready',
-    );
-    print('The following instance types where waiting for completion');
+    final buffer = StringBuffer()
+      ..writeln(
+        'GetIt: There was a timeout while waiting for an instance to signal ready',
+      )
+      ..writeln('The following instance types where waiting for completion');
     for (final entry in areWaitedBy.entries) {
-      print('${entry.value} is waiting for ${entry.key}');
+      buffer.writeln('${entry.value} is waiting for ${entry.key}');
     }
-    print('The following instance types have NOT signalled ready yet');
+    buffer.writeln('The following instance types have NOT signalled ready yet');
     for (final entry in notReadyYet) {
-      print(entry);
+      buffer.writeln(entry);
     }
-    print('The following instance types HAVE signalled ready yet');
+    buffer.writeln('The following instance types HAVE signalled ready yet');
     for (final entry in areReady) {
-      print(entry);
+      buffer.writeln(entry);
     }
-    return super.toString();
+    return buffer.toString();
   }
 }
 

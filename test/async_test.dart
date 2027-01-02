@@ -1024,6 +1024,32 @@ void main() {
       await getIt.popScope();
     });
   });
+
+  group('WaitingTimeOutException.toString()', () {
+    test('returns the built message instead of printing it', () {
+      final exception = WaitingTimeOutException(
+        {
+          'null : TestClass': ['TestClass2']
+        },
+        ['null : TestClass', 'second : TestClass2'],
+        ['null : TestClass4'],
+      );
+
+      final text = exception.toString();
+
+      expect(
+        text,
+        startsWith(
+          'GetIt: There was a timeout while waiting for an instance to signal ready',
+        ),
+      );
+      expect(text, contains('[TestClass2] is waiting for null : TestClass'));
+      expect(text, contains('null : TestClass'));
+      expect(text, contains('second : TestClass2'));
+      expect(text, contains('null : TestClass4'));
+      expect(text, isNot(startsWith("Instance of 'WaitingTimeOutException'")));
+    });
+  });
 }
 
 abstract class Service1 {}
