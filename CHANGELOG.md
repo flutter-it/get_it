@@ -1,3 +1,7 @@
+## Unreleased
+
+* `WaitingTimeOutException.toString()` now returns the timeout details instead of printing them to the console (#433).
+
 ## [9.3.0] - 2026-09-19
 
 ## [9.3.0] - 2026-09-19
